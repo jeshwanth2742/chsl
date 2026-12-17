@@ -5,7 +5,7 @@ import'./style.css';
 const MODES=['Full Mock Test','English','Reasoning','Quantitative Aptitude','General Awareness'];
 function App(){
  const[papers,setPapers]=useState([]),[paperId,setPaperId]=useState(''),[mode,setMode]=useState(MODES[0]),[screen,setScreen]=useState('home'),[qs,setQs]=useState([]),[answers,setAnswers]=useState({}),[idx,setIdx]=useState(0),[start,setStart]=useState(0),[end,setEnd]=useState(0),[left,setLeft]=useState(3600),[confirm,setConfirm]=useState(false);
- useEffect(()=>{fetch('/questions/papers.json').then(r=>r.json()).then(d=>{setPapers(d);if(d[0])setPaperId(d[0].paperId)}).catch(()=>{})},[]);
+useEffect(()=>{fetch('/papers.json').then(r=>r.json()).then(d=>{setPapers(d);if(d[0])setPaperId(d[0].paperId)}).catch(err=>console.error(err))},[]);
  const paper=papers.find(p=>p.paperId===paperId),active=qs[idx],duration=mode==='Full Mock Test'?3600:900,answered=Object.keys(answers).length;
  useEffect(()=>{if(screen!=='exam'||!start||end)return;const tick=()=>{const n=Math.max(0,duration-Math.floor((Date.now()-start)/1000));setLeft(n);if(!n){setEnd(Date.now());setScreen('result')}};tick();const t=setInterval(tick,1000);return()=>clearInterval(t)},[screen,start,end,duration]);
  const correct=qs.filter(q=>answers[q.id]===q.answer).length,wrong=qs.filter(q=>answers[q.id]!==undefined&&answers[q.id]!==q.answer).length,skipped=qs.length-answered,score=correct*2-wrong*.5;
